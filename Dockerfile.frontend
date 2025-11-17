@@ -1,0 +1,26 @@
+# =========================
+# Stage 1: Build Frontend
+# =========================
+FROM node:20-alpine AS build
+WORKDIR /app
+# Install git for cloning
+RUN apk add --no-cache git
+# Clone the frontend repository
+RUN git clone https://github.com/suneethabulla/hospital-frontend.git .
+# Install dependencies and build
+RUN npm ci
+RUN npm run build
+
+# =========================
+# Stage 2: Serve with Node (serve package)
+# =========================
+FROM node:20-alpine
+WORKDIR /app
+# Install serve globally (lightweight static server)
+RUN npm install -g serve
+# Copy built static files
+COPY --from=build /app/dist ./dist
+# Expose port 80
+EXPOSE 80
+# Serve dist on port 80 (adjust --listen if needed)
+CMD ["serve", "-s", "dist", "-l", "80"]
